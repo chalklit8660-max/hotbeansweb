@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot Beans Web - Digital Solutions & Development</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles for the dark blue/grey and light grey theme */
+        :root {
+            --light-bg: #f5f5f7; /* Lightish background */
+            --dark-text: #1f2937; /* Dark Grey/Blue text/accent color (Slate-800) */
+            --accent-main: #3b82f6; /* Main Accent Color (Blue-500) */
+            --accent-hover: #2563eb; /* Darker hover color (Blue-600) */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            transition: background-color 0.3s;
+        }
+
+        .header-nav {
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            color: var(--dark-text);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+            .nav-btn:hover {
+                color: var(--accent-main);
+            }
+
+            .nav-btn.active {
+                color: var(--accent-main);
+                border-bottom: 3px solid var(--accent-main);
+                font-weight: 600;
+            }
+
+        /* Custom scrollbar for aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-main);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-bg);
+        }
+
+
+        /* Add custom styles for the one-line employee box */
+        .employee-scroll-container {
+            overflow-x: auto; /* Enable horizontal scrolling */
+            white-space: nowrap; /* Prevent items from wrapping */
+            padding-bottom: 1rem; /* Add some space for scrollbar visibility */
+        }
+
+        .employee-card {
+            display: inline-block; /* Make cards line up horizontally */
+            width: 300px; /* Give each card a fixed width */
+            margin-right: 1.5rem; /* Space between cards */
+            white-space: normal; /* Allow text inside card to wrap */
+            vertical-align: top; /* Align cards at the top of the container */
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <header class="sticky top-0 z-50 header-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" onclick="navigate('home')" class="flex items-center text-3xl font-bold tracking-tight text-dark-text">
+                    <img src="https://placehold.co/40x40/3b82f6/ffffff?text=HBC" alt="Hot Beans Web Logo" class="h-8 w-8 mr-2 rounded-full" />
+                    <span style="color: var(--accent-main);">Hot</span> <span style="color: var(--dark-text);">Beans Web</span>
+                </a>
+
+                <nav class="hidden md:flex space-x-1">
+                    <button class="nav-btn px-4 py-2" data-page="home" onclick="navigate('home')">Home</button>
+                    <button class="nav-btn px-4 py-2" data-page="profile" onclick="navigate('profile')">Company Profile</button>
+                    <button class="nav-btn px-4 py-2" data-page="employees" onclick="navigate('employees')">Our Developers</button>
+                    <button class="nav-btn px-4 py-2" data-page="vacancies" onclick="navigate('vacancies')">Current Vacancies</button>
+                    <button class="nav-btn px-4 py-2" data-page="work" onclick="navigate('work')">Work For Us</button>
+                    <button class="nav-btn px-4 py-2" data-page="links" onclick="navigate('links')">Useful Link</button>
+                </nav>
+
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-accent-main" aria-expanded="false">
+                    <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden absolute w-full bg-white shadow-lg pb-2">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col items-center">
+                <button class="nav-btn w-full text-center py-2" data-page="home" onclick="navigate('home', true)">Home</button>
+                <button class="nav-btn w-full text-center py-2" data-page="profile" onclick="navigate('profile', true)">Company Profile</button>
+                <button class="nav-btn w-full text-center py-2" data-page="employees" onclick="navigate('employees', true)">Our Developers</button>
+                <button class="nav-btn w-full text-center py-2" data-page="vacancies" onclick="navigate('vacancies', true)">Current Vacancies</button>
+                <button class="nav-btn w-full text-center py-2" data-page="work" onclick="navigate('work', true)">Work For Us</button>
+                <button class="nav-btn w-full text-center py-2" data-page="links" onclick="navigate('links', true)">Useful Link</button>
+            </div>
+        </div>
+    </header>
+
+    <main id="content-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"></main>
+
+    <footer class="mt-16 py-8 border-t border-gray-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500">
+            &copy; 2025 Hot Beans Web. Crafted with Code.
+        </div>
+    </footer>
+
+    <script>
+        // --- JavaScript for Page Routing (Single Page Application) ---
+
+        const contentContainer = document.getElementById('content-container');
+        let currentPage = 'home';
+        const pages = {
+            'home': renderHomePage,
+            'profile': renderCompanyProfilePage,
+            'employees': renderEmployeesPage,
+            'vacancies': renderVacanciesPage,
+            'work': renderWorkForUsPage,
+            'links': renderUsefulLinksPage,
+        };
+        const navButtons = document.querySelectorAll('.nav-btn');
+
+        // Initial setup and event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // Mobile menu toggle
+            mobileMenuBtn.addEventListener('click', () => {
+                const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true' || false;
+                mobileMenuBtn.setAttribute('aria-expanded', !isExpanded);
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Initial render
+            const initialPage = window.location.hash.substring(1) || 'home';
+            navigate(initialPage);
+        });
+
+        // Navigation logic
+        function navigate(page, closeMobile = false) {
+            if (!pages[page]) {
+                page = 'home'; // Default to home if page is invalid
+            }
+            currentPage = page;
+            window.location.hash = page;
+            updateActiveButton();
+            renderContent();
+            if (closeMobile) {
+                document.getElementById('mobile-menu').classList.add('hidden');
+                document.getElementById('mobile-menu-btn').setAttribute('aria-expanded', 'false');
+            }
+            window.scrollTo(0, 0); // Scroll to top on page change
+        }
+
+        // Update active class on navigation buttons
+        function updateActiveButton() {
+            navButtons.forEach(btn => {
+                if (btn.getAttribute('data-page') === currentPage) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Renders the content for the current page
+        function renderContent() {
+            if (pages[currentPage]) {
+                contentContainer.innerHTML = pages[currentPage]();
+            } else {
+                contentContainer.innerHTML = `<h1 class="text-3xl font-bold">404 - Page Not Found</h1>`;
+            }
+        }
+
+        // --- Page Content Functions (6 Pages) ---
+
+        function renderHomePage() {
+            return `
+                    <section class="text-center py-16 rounded-xl shadow-lg bg-white/70">
+                        <h1 class="text-5xl font-extrabold mb-4" style="color: var(--dark-text);">
+                            Welcome to Hot Beans Web
+                        </h1>
+                        <p class="text-xl mb-8 text-gray-700">
+                            Crafting responsive, high-performance digital experiences for the modern web.
+                        </p>
+                        <div class="w-full max-w-xl mx-auto h-64 bg-gray-200 rounded-xl overflow-hidden shadow-inner flex items-center justify-center mb-10">
+                            <img src="https://placehold.co/800x400/3b82f6/ffffff?text=Modern+Web+Development+Code" alt="Modern Web Development Code" class="object-cover w-full h-full" onerror="this.onerror=null; this.src='https://placehold.co/600x300/1f2937/f5f5f7?text=Hot+Beans+Web+Hero';" />
+                        </div>
+                        <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                            <button onclick="navigate('profile')" class="bg-accent-main hover:bg-accent-hover text-white font-semibold py-3 px-8 rounded-full shadow-lg transform transition duration-300 hover:scale-105" style="background-color: var(--accent-main);">
+                                See Our Technologies
+                            </button>
+                            <button onclick="navigate('vacancies')" class="bg-gray-100 hover:bg-gray-200 text-dark-text font-semibold py-3 px-8 rounded-full shadow-lg transform transition duration-300 hover:scale-105 border border-dark-text" style="color: var(--dark-text);">
+                                Explore Careers
+                            </button>
+                        </div>
+                    </section>
+                    <section class="mt-12 grid md:grid-cols-3 gap-8 text-center">
+                        ${renderFeatureCard("Frontend Expertise", "We build beautiful, fast, and accessible user interfaces using React and Vue.", "💻")}
+                        ${renderFeatureCard("Backend Power", "Robust and scalable server-side development with Node.js, Python, and microservices.", "⚙️")}
+                        ${renderFeatureCard("Agile Workflow", "Employing Scrum and Kanban methodologies for flexible, client-focused project delivery.", "🚀")}
+                    </section>
+                `;
+        }
+
+        function renderFeatureCard(title, description, icon) {
+            return `
+                    <div class="p-6 bg-white rounded-xl shadow-lg border border-gray-100">
+                        <div class="text-4xl mb-4">${icon}</div>
+                        <h3 class="text-xl font-bold mb-2" style="color: var(--dark-text);">${title}</h3>
+                        <p class="text-gray-600">${description}</p>
+                    </div>
+                `;
+        }
+
+
+        function renderCompanyProfilePage() {
+            return `
+                    <h1 class="text-4xl font-bold mb-8 border-b-2 pb-2" style="border-color: var(--accent-main);">
+                        Our Profile: The Hot Beans Web Edge
+                    </h1>
+
+                    <div class="space-y-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <h2 class="text-2xl font-semibold mb-3" style="color: var(--accent-main);">Our Mission</h2>
+                            <p class="text-gray-700">
+                                Hot Beans Web is dedicated to solving complex business problems with elegant digital solutions. We exist to transform outdated processes into efficient, modern, and user-friendly web applications. Our focus is on technical excellence, transparent client communication, and delivering measurable business impact.
+                            </p>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <h2 class="text-2xl font-semibold mb-3" style="color: var(--accent-main);">A History of Digital Innovation</h2>
+                            <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                                <li><strong>2015:</strong> Founded by lead developers Sarah Chen and David Lee, focusing initially on CMS customization.</li>
+                                <li><strong>2018:</strong> Pivoted to full-stack application development, adopting modern JavaScript frameworks.</li>
+                                <li><strong>2021:</strong> Established our remote-first policy, attracting top developer talent globally.</li>
+                                <li><strong>Present:</strong> A trusted partner for enterprise-level application architecture and ongoing digital transformation.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-lg">
+                            <h2 class="text-2xl font-semibold mb-3" style="color: var(--accent-main);">Core Technologies</h2>
+                            <div class="grid md:grid-cols-3 gap-4">
+                                ${renderValuePill("Frontend", "React, Vue.js, Svelte, Tailwind CSS for modern UI.", "🖼️")}
+                                ${renderValuePill("Backend", "Node.js (Express), Python (Django/Flask), Serverless.", "🗄️")}
+                                ${renderValuePill("DevOps", "AWS, Docker, Kubernetes, CI/CD with GitHub Actions.", "☁️")}
+                            </div>
+                        </div>
+                    </div>
+                `;
+        }
+
+        function renderValuePill(title, description, icon) {
+            return `
+                    <div class="p-4 border-2 border-accent-main rounded-lg text-center" style="border-color: var(--accent-main);">
+                        <div class="text-3xl mb-1">${icon}</div>
+                        <p class="font-bold text-lg">${title}</p>
+                        <p class="text-sm text-gray-600">${description}</p>
+                    </div>
+                `;
+        }
+
+
+        function renderEmployeesPage() {
+            const employees = [
+                { name: "Sarah Chen", title: "Chief Technology Officer (CTO)", bio: "Co-founder and lead architect, overseeing all major system designs and development strategy.", img: "https://placehold.co/100x100/e0e0e0/3b82f6?text=SC" },
+                { name: "David Lee", title: "Head of Project Management", bio: "The expert in Agile delivery, ensuring all projects are on time and within scope.", img: "https://placehold.co/100x100/e0e0e0/3b82f6?text=DL" },
+                { name: "Marcus 'Mac' Allen", title: "Senior Full-Stack Developer", bio: "A development veteran specializing in fast, secure backend API design and deployment.", img: "https://placehold.co/100x100/e0e0e0/3b82f6?text=MA" },
+                { name: "Jasmine Kaur", title: "UI/UX Specialist", bio: "Dedicated to creating accessible, intuitive, and visually appealing user experiences.", img: "https://placehold.co/100x100/e0e0e0/3b82f6?text=JK" }
+            ];
+
+            return `
+                    <h1 class="text-4xl font-bold mb-8 border-b-2 pb-2" style="border-color: var(--accent-main);">
+                        Meet the Hot Beans Web Development Team
+                    </h1>
+                    <p class="mb-8 text-gray-700">
+                        We're a small, expert team of developers, designers, and project managers. Scroll horizontally to see the full team!
+                    </p>
+
+                    <div class="flex employee-scroll-container">
+                        ${employees.map(emp => `
+                            <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col items-center text-center employee-card">
+                                <img src="${emp.img}" alt="${emp.name}" class="w-24 h-24 rounded-full mb-4 border-4" style="border-color: var(--light-bg);" onerror="this.onerror=null; this.src='https://placehold.co/100x100/e0e0e0/3b82f6?text={...}';" />
+                                <h3 class="text-xl font-semibold mb-1" style="color: var(--accent-main);">${emp.name}</h3>
+                                <p class="text-sm font-medium text-dark-text">${emp.title}</p>
+                                <p class="text-sm mt-2 text-gray-600">${emp.bio}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+        }
+
+        function renderVacanciesPage() {
+            const vacancies = [
+                { id: 1, title: "Junior Frontend Developer (React)", location: "London/Hybrid", type: "Full-Time" },
+                { id: 2, title: "Senior DevOps Engineer (AWS/Docker)", location: "Remote", type: "Full-Time" },
+                { id: 3, title: "Part-Time UX Designer", location: "Remote/Contract", type: "Part-Time" }
+            ];
+
+            return `
+                    <h1 class="text-4xl font-bold mb-8 border-b-2 pb-2" style="border-color: var(--accent-main);">
+                        Current Development Opportunities
+                    </h1>
+                    <p class="mb-8 text-gray-700">
+                        Ready to build the future of the web? Check out our open roles below.
+                    </p>
+
+                    <div class="space-y-4">
+                        ${vacancies.map(job => `
+                            <div class="bg-white p-5 rounded-xl shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center transition duration-300 hover:shadow-xl hover:border-accent-main/50 border border-transparent">
+                                <div>
+                                    <h3 class="text-xl font-bold mb-1" style="color: var(--dark-text);">${job.title}</h3>
+                                    <p class="text-sm text-gray-600">${job.location} &bull; <span class="font-medium">${job.type}</span></p>
+                                </div>
+                                <button onclick="navigate('work')" class="mt-3 sm:mt-0 bg-accent-main hover:bg-accent-hover text-white py-2 px-5 rounded-lg text-sm font-semibold transition duration-300" style="background-color: var(--accent-main);">
+                                    View Details & Apply
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="mt-10 p-6 bg-white/70 rounded-xl border border-dashed border-accent-main/50 text-center">
+                        <p class="text-lg font-semibold">Don't see a fit? <a href="#" onclick="navigate('work')" class="underline hover:text-accent-main">Visit our Work For Us page</a> to learn about future roles.</p>
+                    </div>
+                `;
+        }
+
+        function renderWorkForUsPage() {
+            return `
+                    <h1 class="text-4xl font-bold mb-8 border-b-2 pb-2" style="border-color: var(--accent-main);">
+                        Why Build Your Career at Hot Beans Web?
+                    </h1>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-xl shadow-lg">
+                                <h2 class="text-2xl font-semibold mb-3" style="color: var(--accent-main);">Our Culture</h2>
+                                <p class="text-gray-700">
+                                    We foster a culture of rapid iteration, deep collaboration, and open-source contribution. At Hot Beans Web, you’re encouraged to push boundaries, learn new frameworks, and own your projects from concept to deployment. We believe in high autonomy and high impact.
+                                </p>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl shadow-lg">
+                                <h2 class="text-2xl font-semibold mb-3" style="color: var(--accent-main);">Benefits Package</h2>
+                                <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                                    <li>Highly competitive salary with performance-based bonuses.</li>
+                                    <li>Full remote/flexible work options (work where you thrive).</li>
+                                    <li>Unlimited professional development budget for courses and conferences.</li>
+                                    <li>Comprehensive paid time off and flexible scheduling options.</li>
+                                    <li>High-end equipment provided (MacBook Pro/equivalent).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between">
+                            <div>
+                                <h2 class="text-3xl font-bold mb-4" style="color: var(--dark-text);">Ready to Submit Your Portfolio?</h2>
+                                <p class="mb-6 text-gray-700">
+                                    If you share our dedication to technical quality, innovation, and continuous improvement, submit your CV and a link to your Portfolio detailing your most impactful projects.
+                                </p>
+                                <form onsubmit="event.preventDefault(); showThankYouMessage(this);" class="space-y-4">
+                                    <input type="text" placeholder="Full Name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent-main focus:border-accent-main" />
+                                    <input type="email" placeholder="Email Address" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent-main focus:border-accent-main" />
+                                    <textarea placeholder="Link to Portfolio/GitHub" rows="3" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-accent-main focus:border-accent-main"></textarea>
+                                    <button type="submit" class="w-full bg-accent-main hover:bg-accent-hover text-white font-semibold py-3 rounded-lg transition duration-300" style="background-color: var(--accent-main);">
+                                        Submit Application
+                                    </button>
+                                    <p id="thank-you-msg" class="text-green-600 font-semibold mt-4 hidden">Thank you for your interest! We will review your submission shortly.</p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        }
+
+        // Simple form submission handler
+        function showThankYouMessage(form) {
+            const msg = document.getElementById('thank-you-msg');
+            msg.classList.remove('hidden');
+            form.reset();
+            setTimeout(() => {
+                msg.classList.add('hidden');
+            }, 5000);
+        }
+
+        function renderUsefulLinksPage() {
+            const links = [
+                { title: "MDN Web Docs", url: "https://developer.mozilla.org/en-US/docs/Web", description: "The definitive resource for HTML, CSS, and JavaScript knowledge." },
+                { title: "W3C Standards", url: "https://www.w3.org/standards/", description: "Official source for web standardization and accessibility guidelines." },
+                { title: "The State of CSS", url: "https://stateofcss.com/", description: "Annual survey detailing the latest trends in CSS and frontend tooling." },
+                { title: "Web Dev Blog: Performance & SEO", url: "https://web.dev/", description: "Best practices, case studies, and tools for building modern web experiences by Google." }
+            ];
+
+            return `
+                    <h1 class="text-4xl font-bold mb-8 border-b-2 pb-2" style="border-color: var(--accent-main);">
+                        Useful Web Development Resources
+                    </h1>
+                    <p class="mb-8 text-gray-700">
+                        We believe in continuous learning. Here are some external resources related to web development, standards, and best practices that we find valuable.
+                    </p>
+
+                    <div class="space-y-4">
+                        ${links.map(link => `
+                            <div class="bg-white p-5 rounded-xl shadow-lg border-l-4 border-accent-main transition duration-300 hover:shadow-xl" style="border-color: var(--accent-main);">
+                                <a href="${link.url}" target="_blank" class="text-xl font-bold hover:underline" style="color: var(--accent-main);">
+                                    ${link.title}
+                                </a>
+                                <p class="text-gray-600 mt-1">${link.description}</p>
+                                <p class="text-xs text-gray-400 mt-2">Source: ${link.url}</p>                             </div>
+                        `).join('')}
+                    </div>
+                `;
+        }
+
+    </script>
+</body>
+</html>
